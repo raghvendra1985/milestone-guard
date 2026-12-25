@@ -2,7 +2,7 @@
 
 Browser-only milestone scope, deliverable, and accountability checker for freelancers, product designers, developers, and agencies.
 
-Live demo: [https://milestone-guard.apps.grok.bot](https://milestone-guard.apps.grok.bot)
+Live demo: [https://milestone-guard.vercel.app](https://milestone-guard.vercel.app)
 
 Freelance work often fails in the gaps between “we agreed,” “I delivered,” and “please pay.” Milestone Guard turns a project into 2–6 paid milestones, scores how accountable that plan is, and lets you send a client a read-only review link. There is no backend, no login, and no project data stored on a server.
 
