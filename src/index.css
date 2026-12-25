@@ -1,0 +1,56 @@
+@import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Familjen Grotesk", "Segoe UI", sans-serif;
+  --color-mineral: #d7e2e6;
+  --color-paper: #f4f7f8;
+  --color-panel: #ffffff;
+  --color-ink: #10202a;
+  --color-ink-soft: #3d5360;
+  --color-line: #c5d3d8;
+  --color-seal: #0c6b67;
+  --color-seal-deep: #084e4b;
+  --color-brass: #8d6a1f;
+  --color-brass-soft: #f3ead3;
+  --color-risk: #9f2d2d;
+  --color-risk-soft: #f8e6e4;
+  --color-ok: #1d6b45;
+  --color-ok-soft: #e3f2ea;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(12, 107, 103, 0.12), transparent 55%),
+    linear-gradient(180deg, #e7eef1 0%, var(--color-mineral) 100%);
+  color: var(--color-ink);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-seal);
+  outline-offset: 2px;
+}
+
+.ledger-rule {
+  background-image: linear-gradient(to right, transparent, var(--color-line), transparent);
+  height: 1px;
+}
