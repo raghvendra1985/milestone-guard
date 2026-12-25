@@ -1,6 +1,7 @@
-import { Plus, Trash2 } from 'lucide-react'
+import { ExternalLink, Plus, Trash2 } from 'lucide-react'
 import { createDeliverable } from '../domain/project'
 import { MILESTONE_STATUSES, type Milestone } from '../domain/types'
+import { isSafeHttpUrl } from '../domain/urls'
 import { STATUS_STYLES } from './status'
 
 type MilestoneEditorProps = {
@@ -19,28 +20,26 @@ export function MilestoneEditor({
   onRemove,
 }: MilestoneEditorProps) {
   return (
-    <article className="rounded-[28px] border border-line bg-panel p-5">
+    <article id={`milestone-${milestone.id}`} className="card scroll-mt-28 p-5 md:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-soft">
-            Milestone {index + 1}
-          </p>
+        <div className="min-w-0 flex-1">
+          <p className="kicker">Milestone {index + 1}</p>
           <input
             value={milestone.title}
             onChange={(event) => onChange({ ...milestone, title: event.target.value })}
-            className="mt-2 w-full min-w-[16rem] border-0 bg-transparent p-0 text-2xl font-semibold tracking-[-0.03em] text-ink outline-none"
+            className="display mt-2 w-full border-0 bg-transparent p-0 text-2xl font-bold tracking-[-0.035em] text-ink outline-none"
             aria-label={`Milestone ${index + 1} title`}
           />
         </div>
         <div className="flex items-center gap-2">
-          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${STATUS_STYLES[milestone.status]}`}>
+          <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATUS_STYLES[milestone.status]}`}>
             {milestone.status}
           </span>
           {canRemove ? (
             <button
               type="button"
               onClick={onRemove}
-              className="rounded-full border border-line p-2 text-ink-soft hover:border-risk hover:text-risk"
+              className="rounded-full border border-line p-2 text-muted hover:border-[var(--coral)] hover:text-[var(--risk-text)]"
               aria-label={`Remove milestone ${index + 1}`}
             >
               <Trash2 size={16} />
@@ -49,9 +48,9 @@ export function MilestoneEditor({
         </div>
       </div>
 
-      <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <label className="text-sm">
-          <span className="mb-1 block text-ink-soft">Payment share %</span>
+          <span className="mb-1.5 block text-muted">Payment share %</span>
           <input
             type="number"
             min={0}
@@ -60,17 +59,17 @@ export function MilestoneEditor({
             onChange={(event) =>
               onChange({ ...milestone, paymentShare: Number(event.target.value) || 0 })
             }
-            className="w-full rounded-2xl border border-line bg-paper px-3 py-2"
+            className="field tabular"
           />
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-ink-soft">Status</span>
+          <span className="mb-1.5 block text-muted">Status</span>
           <select
             value={milestone.status}
             onChange={(event) =>
               onChange({ ...milestone, status: event.target.value as Milestone['status'] })
             }
-            className="w-full rounded-2xl border border-line bg-paper px-3 py-2"
+            className="field"
           >
             {MILESTONE_STATUSES.map((status) => (
               <option key={status} value={status}>
@@ -80,49 +79,60 @@ export function MilestoneEditor({
           </select>
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-ink-soft">Due date</span>
+          <span className="mb-1.5 block text-muted">Due date</span>
           <input
             type="date"
             value={milestone.dueDate}
             onChange={(event) => onChange({ ...milestone, dueDate: event.target.value })}
-            className="w-full rounded-2xl border border-line bg-paper px-3 py-2"
+            className="field tabular"
           />
         </label>
         <label className="text-sm">
-          <span className="mb-1 block text-ink-soft">Duration</span>
+          <span className="mb-1.5 block text-muted">Duration</span>
           <input
             value={milestone.duration}
             onChange={(event) => onChange({ ...milestone, duration: event.target.value })}
             placeholder="2 weeks"
-            className="w-full rounded-2xl border border-line bg-paper px-3 py-2"
+            className="field"
           />
         </label>
       </div>
 
       <label className="mt-4 block text-sm">
-        <span className="mb-1 block text-ink-soft">Proof-of-work URL</span>
+        <span className="mb-1.5 block text-muted">Proof-of-work URL</span>
         <input
           value={milestone.proofUrl}
           onChange={(event) => onChange({ ...milestone, proofUrl: event.target.value })}
           placeholder="https://figma.com/... or GitHub, Loom, live link"
-          className="w-full rounded-2xl border border-line bg-paper px-3 py-2"
+          className="field"
         />
       </label>
+      {isSafeHttpUrl(milestone.proofUrl) ? (
+        <a
+          href={milestone.proofUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-3 inline-flex items-center gap-2 rounded-full border border-line bg-elevated px-3 py-1.5 text-sm font-semibold text-ink"
+        >
+          <ExternalLink size={14} aria-hidden="true" />
+          Open proof link
+        </a>
+      ) : null}
 
       <label className="mt-4 block text-sm">
-        <span className="mb-1 block text-ink-soft">Acceptance criteria</span>
+        <span className="mb-1.5 block text-muted">Acceptance criteria</span>
         <textarea
           value={milestone.acceptanceCriteria}
           onChange={(event) => onChange({ ...milestone, acceptanceCriteria: event.target.value })}
           rows={3}
           placeholder="What must be true before the client approves this milestone?"
-          className="w-full rounded-2xl border border-line bg-paper px-3 py-2"
+          className="field"
         />
       </label>
 
-      <div className="mt-4">
-        <div className="mb-2 flex items-center justify-between">
-          <p className="text-sm text-ink-soft">Deliverables checklist</p>
+      <div className="mt-5">
+        <div className="mb-3 flex items-center justify-between">
+          <p className="text-sm text-muted">Deliverables checklist</p>
           <button
             type="button"
             onClick={() =>
@@ -131,7 +141,7 @@ export function MilestoneEditor({
                 deliverables: [...milestone.deliverables, createDeliverable('')],
               })
             }
-            className="inline-flex items-center gap-1 text-sm font-semibold text-seal hover:text-seal-deep"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-ink"
           >
             <Plus size={14} />
             Add item
@@ -164,7 +174,7 @@ export function MilestoneEditor({
                   })
                 }
                 placeholder="Named deliverable"
-                className="w-full rounded-2xl border border-line bg-paper px-3 py-2 text-sm"
+                className="field text-sm"
               />
               <button
                 type="button"
@@ -177,7 +187,7 @@ export function MilestoneEditor({
                         : milestone.deliverables,
                   })
                 }
-                className="rounded-full p-2 text-ink-soft hover:text-risk"
+                className="rounded-full p-2 text-muted hover:text-[var(--risk-text)]"
                 aria-label="Remove deliverable"
               >
                 <Trash2 size={14} />

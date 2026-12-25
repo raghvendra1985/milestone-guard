@@ -1,19 +1,34 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <!--
-      THESIS: Milestone Guard is a sealed statement-of-work ledger. It refuses generic SaaS dashboards of icon cards.
-      OWN-WORLD: Cool mineral field, ink navy, teal seal, brass payment marks, Familjen Grotesk, hairline document panels.
-      STORY: A freelancer sees payment and proof risk immediately, tightens the plan, and sends a client a read-only review link.
-      FIRST VIEWPORT: Product name and one-sentence offer on the left; a live ledger of score and payment split on the right; template chooser as a contract list below.
-      FORM: Focused Operate tool with a persuasive start surface. Seed: unattended cloud build.
+      THESIS: Milestone Guard is a brand-consistent accountability ledger in Raghvendra Singh's dark-first system.
+      OWN-WORLD: Charcoal canvas, Space Grotesk display, Inter body, Signal Yellow actions, teal healthy states.
+      STORY: A freelancer scores payment and proof risk, then sends a client a print-ready review brief.
+      FIRST VIEWPORT: Compact sticky header, bold headline, sample score gauge, then interactive template cards.
+      FORM: Operate tool with a flagship launcher. Brand system pinned by the brief.
     -->
     <meta charset="UTF-8" />
+    <script>
+      try {
+        var stored = localStorage.getItem('milestone-guard:theme')
+        document.documentElement.dataset.theme = stored === 'light' ? 'light' : 'dark'
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark'
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111214" />
     <meta
       name="description"
       content="Browser-only milestone scope, deliverable, and accountability checker for freelancers and agencies. Zero backend, shareable URL state."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
     />
     <title>Milestone Guard</title>
   </head>

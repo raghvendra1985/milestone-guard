@@ -1,12 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import {
-  Copy,
-  Download,
-  FileJson,
-  FolderOpen,
-  Plus,
-  ShieldCheck,
-} from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { scoreProject } from './domain/accountability'
 import {
   downloadTextFile,
@@ -25,10 +18,14 @@ import { loadStoredProject, saveStoredProject } from './domain/storage'
 import { getTemplate } from './domain/templates'
 import type { Project, ViewMode } from './domain/types'
 import { buildShareUrl, readProjectFromHash, writeProjectToHash } from './domain/urlState'
+import { AppHeader } from './ui/AppHeader'
 import { ClientReview } from './ui/ClientReview'
+import { Footer } from './ui/Footer'
 import { MilestoneEditor } from './ui/MilestoneEditor'
+import { PaymentSplitBar } from './ui/PaymentSplitBar'
 import { ScorePanel } from './ui/ScorePanel'
 import { StartScreen } from './ui/StartScreen'
+import { applyTheme, readStoredTheme, type ThemeMode } from './ui/theme'
 
 export default function App() {
   const [project, setProject] = useState<Project | null>(null)
@@ -37,8 +34,13 @@ export default function App() {
   const [importError, setImportError] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [canResume, setCanResume] = useState(false)
+  const [theme, setTheme] = useState<ThemeMode>(() => readStoredTheme())
 
   const score = useMemo(() => (project ? scoreProject(project) : null), [project])
+
+  useEffect(() => {
+    applyTheme(theme)
+  }, [theme])
 
   useEffect(() => {
     let cancelled = false
@@ -73,6 +75,12 @@ export default function App() {
     return () => window.clearTimeout(timer)
   }, [toast])
 
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    setTheme(next)
+    applyTheme(next)
+  }
+
   function startProject(next: Project) {
     setImportError(null)
     setProject(cloneProject(next))
@@ -105,88 +113,69 @@ export default function App() {
     }
   }
 
-  if (!ready) {
-    return (
-      <div className="grid min-h-screen place-items-center text-ink-soft">Loading Milestone Guard…</div>
-    )
+  function focusMilestone(milestoneId?: string) {
+    if (!milestoneId) return
+    document.getElementById(`milestone-${milestoneId}`)?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
   }
 
-  if (!project) {
+  if (!ready) {
     return (
-      <StartScreen
-        onStartTemplate={(id) => {
-          const template = getTemplate(id)
-          if (template) startProject(template.project)
-        }}
-        onStartBlank={() => startProject(createBlankProject())}
-        onResume={() => {
-          const stored = loadStoredProject()
-          if (stored) startProject(stored)
-        }}
-        canResume={canResume}
-        onImportFile={(file) => {
-          void importFile(file)
-        }}
-        importError={importError}
-      />
+      <div className="grid min-h-screen place-items-center text-muted">Loading Milestone Guard…</div>
     )
   }
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-line/80 bg-[#eef3f5]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3 md:px-8">
-          <div className="flex items-center gap-3">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-ink text-paper">
-              <ShieldCheck size={18} aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-sm font-semibold">Milestone Guard</p>
-              <p className="text-xs text-ink-soft">Browser-only milestone checker</p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex rounded-full border border-line bg-panel p-1">
-              <button
-                type="button"
-                onClick={() => setView('builder')}
-                className={`rounded-full px-3 py-1.5 text-sm font-semibold ${
-                  view === 'builder' ? 'bg-ink text-paper' : 'text-ink-soft'
-                }`}
-              >
-                Builder
-              </button>
-              <button
-                type="button"
-                onClick={() => setView('review')}
-                className={`rounded-full px-3 py-1.5 text-sm font-semibold ${
-                  view === 'review' ? 'bg-ink text-paper' : 'text-ink-soft'
-                }`}
-              >
-                Client review
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                void copyShareLink()
-              }}
-              className="inline-flex items-center gap-2 rounded-full bg-seal px-3 py-2 text-sm font-semibold text-white hover:bg-seal-deep"
-            >
-              <Copy size={15} />
-              Copy shareable link
-            </button>
-          </div>
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col">
+      <AppHeader
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        view={view}
+        onViewChange={setView}
+        showWorkspaceActions={Boolean(project)}
+        showExportActions={Boolean(project) && view === 'builder'}
+        onCopyShare={() => {
+          void copyShareLink()
+        }}
+        onExportMarkdown={() => {
+          if (!project) return
+          downloadTextFile('MILESTONES.md', exportMilestonesMarkdown(project), 'text/markdown')
+        }}
+        onExportJson={() => {
+          if (!project) return
+          downloadTextFile('milestone-guard.json', exportProjectJson(project), 'application/json')
+        }}
+        onImportFile={(file) => {
+          void importFile(file)
+        }}
+      />
 
-      {view === 'review' && score ? (
+      {!project ? (
+        <StartScreen
+          onStartTemplate={(id) => {
+            const template = getTemplate(id)
+            if (template) startProject(template.project)
+          }}
+          onStartBlank={() => startProject(createBlankProject())}
+          onResume={() => {
+            const stored = loadStoredProject()
+            if (stored) startProject(stored)
+          }}
+          canResume={canResume}
+          onImportFile={(file) => {
+            void importFile(file)
+          }}
+          importError={importError}
+        />
+      ) : view === 'review' && score ? (
         <>
-          <div className="mx-auto flex max-w-4xl justify-end px-5 pt-6 md:px-8">
+          <div className="mx-auto flex w-full max-w-4xl justify-end px-5 pt-6 md:px-8">
             <button
               type="button"
               onClick={returnToStart}
-              className="text-sm font-semibold text-ink-soft hover:text-ink"
+              className="text-sm font-semibold text-muted hover:text-ink"
             >
               Back to start
             </button>
@@ -194,47 +183,50 @@ export default function App() {
           <ClientReview project={project} score={score} />
         </>
       ) : (
-        <main className="mx-auto grid max-w-7xl gap-6 px-5 py-6 md:px-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <main className="mx-auto grid w-full max-w-7xl gap-6 px-5 py-6 md:px-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="space-y-5 lg:hidden">
+            {score ? <ScorePanel result={score} onFocusFinding={focusMilestone} /> : null}
+          </div>
           <div className="space-y-5">
-            <section className="rounded-[28px] border border-line bg-panel p-5">
+            <section className="card p-5">
               <div className="grid gap-4 md:grid-cols-3">
                 <label className="text-sm md:col-span-3">
-                  <span className="mb-1 block text-ink-soft">Project name</span>
+                  <span className="mb-1.5 block text-muted">Project name</span>
                   <input
                     value={project.name}
                     onChange={(event) => setProject({ ...project, name: event.target.value })}
-                    className="w-full rounded-2xl border border-line bg-paper px-3 py-2 text-lg font-semibold"
+                    className="field display text-lg font-bold"
                   />
                 </label>
                 <label className="text-sm">
-                  <span className="mb-1 block text-ink-soft">Freelancer / studio</span>
+                  <span className="mb-1.5 block text-muted">Freelancer / studio</span>
                   <input
                     value={project.freelancerName}
                     onChange={(event) =>
                       setProject({ ...project, freelancerName: event.target.value })
                     }
-                    className="w-full rounded-2xl border border-line bg-paper px-3 py-2"
+                    className="field"
                   />
                 </label>
                 <label className="text-sm">
-                  <span className="mb-1 block text-ink-soft">Client</span>
+                  <span className="mb-1.5 block text-muted">Client</span>
                   <input
                     value={project.clientName}
                     onChange={(event) => setProject({ ...project, clientName: event.target.value })}
-                    className="w-full rounded-2xl border border-line bg-paper px-3 py-2"
+                    className="field"
                   />
                 </label>
                 <div className="flex items-end">
-                  <button
-                    type="button"
-                    onClick={returnToStart}
-                    className="rounded-full border border-line px-4 py-2 text-sm font-semibold hover:border-seal"
-                  >
+                  <button type="button" onClick={returnToStart} className="btn-ghost px-4 py-2 text-sm">
                     Change template
                   </button>
                 </div>
               </div>
             </section>
+
+            {score ? (
+              <PaymentSplitBar milestones={project.milestones} paymentTotal={score.paymentTotal} />
+            ) : null}
 
             {project.milestones.map((milestone, index) => (
               <MilestoneEditor
@@ -275,7 +267,7 @@ export default function App() {
                     ],
                   })
                 }
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-ghost px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Plus size={16} />
                 Add milestone
@@ -293,69 +285,28 @@ export default function App() {
                     })),
                   })
                 }}
-                className="rounded-full border border-line bg-panel px-4 py-2 text-sm font-semibold"
+                className="btn-ghost px-4 py-2 text-sm"
               >
                 Balance payments to 100%
               </button>
             </div>
           </div>
 
-          <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-            {score ? <ScorePanel result={score} /> : null}
-            <section className="rounded-[28px] border border-line bg-panel p-5">
-              <p className="text-sm font-semibold">Export and import</p>
-              <div className="mt-3 grid gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    downloadTextFile('MILESTONES.md', exportMilestonesMarkdown(project), 'text/markdown')
-                  }
-                  className="inline-flex items-center gap-2 rounded-2xl border border-line px-3 py-2 text-left text-sm font-medium hover:border-seal"
-                >
-                  <Download size={15} />
-                  Export MILESTONES.md
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    downloadTextFile(
-                      'milestone-guard.json',
-                      exportProjectJson(project),
-                      'application/json',
-                    )
-                  }
-                  className="inline-flex items-center gap-2 rounded-2xl border border-line px-3 py-2 text-left text-sm font-medium hover:border-seal"
-                >
-                  <FileJson size={15} />
-                  Export milestone-guard.json
-                </button>
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-line px-3 py-2 text-sm font-medium hover:border-seal">
-                  <FolderOpen size={15} />
-                  Import milestone-guard.json
-                  <input
-                    className="sr-only"
-                    type="file"
-                    accept="application/json,.json"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0]
-                      if (file) void importFile(file)
-                      event.target.value = ''
-                    }}
-                  />
-                </label>
-              </div>
-              {importError ? (
-                <p className="mt-3 text-sm text-risk" role="alert">
-                  {importError}
-                </p>
-              ) : null}
-            </section>
+          <aside className="hidden space-y-4 lg:sticky lg:top-24 lg:block lg:self-start">
+            {score ? <ScorePanel result={score} onFocusFinding={focusMilestone} /> : null}
+            {importError ? (
+              <p className="text-sm text-[var(--risk-text)]" role="alert">
+                {importError}
+              </p>
+            ) : null}
           </aside>
         </main>
       )}
 
+      <Footer />
+
       {toast ? (
-        <div className="fixed bottom-5 left-1/2 z-30 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-sm font-medium text-paper">
+        <div className="fixed bottom-5 left-1/2 z-30 max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-full bg-accent px-4 py-2 text-sm font-bold text-accent-ink">
           {toast}
         </div>
       ) : null}

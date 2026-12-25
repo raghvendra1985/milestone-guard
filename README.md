@@ -15,6 +15,7 @@ Freelance work often fails in the gaps between “we agreed,” “I delivered,�
 - Full project state encoded in the URL hash (`#state=...`) with one-click **Copy shareable link**
 - Export `MILESTONES.md` and `milestone-guard.json`, plus JSON import
 - Local resume via `localStorage` so a refresh does not wipe the draft
+- Dark-first interface with a light-mode toggle, matching the visual system used on [raghvendrasingh.com](https://www.raghvendrasingh.com)
 
 ## Accountability Score rules
 
